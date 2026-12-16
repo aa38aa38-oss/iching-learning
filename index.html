@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>易學堂｜零基礎易經卜卦互動教學平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 手機版頂部導覽列 -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="brand-seal" style="width:34px;height:34px;font-size:17px;">易</div>
+      <strong class="serif">易學堂｜易經卜卦教學</strong>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰ 課程選單</button>
+  </header>
+
+  <div class="app-layout">
+    <!-- 左側課程導覽 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-seal">易</div>
+        <div class="brand-text">
+          <h1>易學堂</h1>
+          <p>零基礎易經卜卦互動學院</p>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-header">
+          <span>學習進度</span>
+          <span id="progressText">0 / 6 課完成</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+      </div>
+
+      <ul class="nav-list" id="navList">
+        <li>
+          <button class="nav-item active" data-target="home">
+            <span class="nav-badge">序</span>
+            <span>學習地圖與入門觀念</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-target="lesson1">
+            <span class="nav-badge">一</span>
+            <span>陰陽、兩儀與四象</span>
+            <span class="nav-check" id="check-lesson1"></span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-target="lesson2">
+            <span class="nav-badge">二</span>
+            <span>認識八卦與速記口訣</span>
+            <span class="nav-check" id="check-lesson2"></span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-target="lesson3">
+            <span class="nav-badge">三</span>
+            <span>六十四卦與六爻位階</span>
+            <span class="nav-check" id="check-lesson3"></span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-target="lesson4">
+            <span class="nav-badge">四</span>
+            <span>金錢卦原理與動爻變卦</span>
+            <span class="nav-check" id="check-lesson4"></span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-target="lesson5">
+            <span class="nav-badge">五</span>
+            <span>實戰卜卦模擬室</span>
+            <span class="nav-check" id="check-lesson5"></span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-target="lesson6">
+            <span class="nav-badge">六</span>
+            <span>生活案例工坊與總測驗</span>
+            <span class="nav-check" id="check-lesson6"></span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-sm" id="openCatalogBtn" style="width:100%;">📖 64 卦白話速查圖鑑</button>
+      </div>
+    </aside>
+
+    <!-- 主內容區 -->
+    <main class="main-content">
+
+      <!-- 序章：首頁與學習地圖 -->
+      <section class="lesson-section active" id="home">
+        <div class="hero-card">
+          <h2>從零開始，真正學會易經卜卦</h2>
+          <p>
+            不需要背誦艱澀文言文！易經不是迷信算命，而是一套觀察「局勢變化」與輔助「人生決策」的古老智慧系統。跟著六堂互動課程，親手組合卦象、搖銅錢起卦、練習生活案例，今天就能上手！
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="navigateTo('lesson1')">開始第一課：陰陽與兩儀 →</button>
+            <button class="btn btn-secondary" style="background:rgba(255,255,255,0.12);color:#FFFDF8;border-color:rgba(255,255,255,0.28);" onclick="navigateTo('lesson5')">直接體驗搖銅錢卜卦</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">🌱 給零基礎新手的三個核心觀念</h3>
+          <div class="dual-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:0;">
+            <div class="highlight-box" style="margin:0;">
+              <strong>1. 「易」就是變化</strong><br />
+              沒有永遠的好卦，也沒有永遠的壞卦。卜卦是看懂「現在處在什麼階段」以及「事情正在往哪裡變」。
+            </div>
+            <div class="highlight-box bamboo" style="margin:0;">
+              <strong>2. 卜卦是「決策儀表板」</strong><br />
+              它不是替你決定命運，而是幫你跳脫盲點，像一面鏡子映照出被忽略的風險與機會。
+            </div>
+            <div class="highlight-box cinnabar" style="margin:0;">
+              <strong>3. 看「象」比背文言文更重要</strong><br />
+              只要記住 8 個自然符號（天澤火雷風水山地），你就能憑邏輯推演出 64 卦的核心畫面！
+            </div>
+          </div>
+        </div>
+
+        <h3 class="serif" style="font-size:22px;margin:26px 0 14px;">🗺️ 你的六階段學習地圖</h3>
+        <div class="roadmap-grid">
+          <div class="roadmap-item" onclick="navigateTo('lesson1')">
+            <span class="roadmap-step">LESSON 01・底層原理</span>
+            <h3>陰陽、兩儀與四象</h3>
+            <p>搞懂什麼是陰爻與陽爻，透過互動演變器親眼看見太極如何生出八卦。</p>
+          </div>
+          <div class="roadmap-item" onclick="navigateTo('lesson2')">
+            <span class="roadmap-step">LESSON 02・核心符號</span>
+            <h3>認識八卦與速記口訣</h3>
+            <p>用經典《八卦取象歌》與互動配對小遊戲，5 分鐘把 8 個基本卦印在腦海。</p>
+          </div>
+          <div class="roadmap-item" onclick="navigateTo('lesson3')">
+            <span class="roadmap-step">LESSON 03・結構組合</span>
+            <h3>六十四卦與六爻位階</h3>
+            <p>親手組合「上卦＋下卦」探索 64 卦全圖譜，理解初爻到上爻的人生階段。</p>
+          </div>
+          <div class="roadmap-item" onclick="navigateTo('lesson4')">
+            <span class="roadmap-step">LESSON 04・卜卦核心</span>
+            <h3>金錢卦原理與動爻變卦</h3>
+            <p>手動翻轉銅錢看懂 6/7/8/9 點數，親手觸發「動爻」看見本卦變成變卦！</p>
+          </div>
+          <div class="roadmap-item" onclick="navigateTo('lesson5')">
+            <span class="roadmap-step">LESSON 05・親手實作</span>
+            <h3>實戰卜卦模擬室</h3>
+            <p>輸入你的真實困惑，體驗六次搖銅錢起卦，獲得完整結構化教學解卦報告。</p>
+          </div>
+          <div class="roadmap-item" onclick="navigateTo('lesson6')">
+            <span class="roadmap-step">LESSON 06・融會貫通</span>
+            <h3>生活案例工坊與總測驗</h3>
+            <p>演練職涯、學習、合夥 3 大真實解卦案例，並透過綜合測驗檢核學習成果。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第一課：陰陽、兩儀與四象 -->
+      <section class="lesson-section" id="lesson1">
+        <div class="section-header">
+          <span class="section-tag">第一課・底層原理</span>
+          <h2>陰陽、兩儀與四象：易經的「二進位」語言</h2>
+          <p>電腦用 0 和 1 構成整個數位世界；三千年前的易經，則用「陰爻」與「陽爻」兩種線條，描述宇宙萬物的一切變化。</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">一、認識兩種基本筆畫：「爻（ㄧㄠˊ）」</h3>
+          <p class="card-subtitle">卦象中的每一條橫線都叫做「爻」。切記：<strong>陰陽沒有好壞之分</strong>，就像白天與黑夜、吸氣與吐氣，缺一不可。</p>
+          <div class="dual-grid">
+            <div class="yinyang-card">
+              <strong class="serif" style="font-size:20px;">陽爻（一長橫）</strong>
+              <div class="yao-preview">
+                <div class="yao-line large"><div class="yao-yang"></div></div>
+              </div>
+              <p style="font-size:14px;color:var(--ink-secondary);">
+                <strong>特質：</strong>剛健、主動、明亮、外放、開創、推動<br />
+                <strong>比喻：</strong>白晝、太陽、油門、進攻、說話表達
+              </p>
+            </div>
+            <div class="yinyang-card">
+              <strong class="serif" style="font-size:20px;">陰爻（兩短橫）</strong>
+              <div class="yao-preview">
+                <div class="yao-line large"><div class="yao-yin"><span></span><span></span></div></div>
+              </div>
+              <p style="font-size:14px;color:var(--ink-secondary);">
+                <strong>特質：</strong>柔順、沉靜、包容、內斂、承載、配合<br />
+                <strong>比喻：</strong>黑夜、大地、煞車、防守、傾聽吸收
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">二、互動實驗室：「太極生兩儀，兩儀生四象，四象生八卦」</h3>
+          <p class="card-subtitle">點擊下方按鈕，一步步觀察這套「一分為二」的系統如何從 1 變成 8：</p>
+          <div class="evolution-stage-tabs" id="evoTabs">
+            <button class="stage-tab active" data-stage="0">0. 太極 (混沌一體)</button>
+            <button class="stage-tab" data-stage="1">1. 兩儀 (1 爻・2 種)</button>
+            <button class="stage-tab" data-stage="2">2. 四象 (2 爻・4 種)</button>
+            <button class="stage-tab" data-stage="3">3. 八卦 (3 爻・8 種)</button>
+          </div>
+          <div class="evolution-canvas" id="evoCanvas"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">✏️ 隨堂觀念確認</h3>
+          <p class="card-subtitle">試著回答下面這題，確認你已經掌握陰陽觀念：</p>
+          <p style="font-weight:600;margin-bottom:12px;">如果一個人正在創業初期需要「廣納意見、耐心傾聽客戶需求」，這比較接近哪一種能量特質？</p>
+          <div id="lesson1Quiz">
+            <button class="quiz-option" onclick="checkMiniQuiz('l1', false, this, '陽爻偏向主動開創、強勢推進；而「包容、傾聽、承載」正是陰爻柔和接納的強大力量！')">A. 陽爻（剛健主動）</button>
+            <button class="quiz-option" onclick="checkMiniQuiz('l1', true, this, '答對了！陰爻代表包容、傾聽與承載。優秀的領導者懂得在該開創時用「陽」，該傾聽配合時用「陰」。')">B. 陰爻（柔順包容）</button>
+          </div>
+          <div id="l1-feedback" style="margin-top:10px;font-size:14px;"></div>
+        </div>
+
+        <div class="lesson-nav-footer">
+          <button class="btn btn-secondary" onclick="navigateTo('home')">← 回到學習地圖</button>
+          <div class="btn-row">
+            <button class="btn btn-bamboo" onclick="completeLesson('lesson1', 'lesson2')">完成第一課，前往認識八卦 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二課：認識八卦與速記口訣 -->
+      <section class="lesson-section" id="lesson2">
+        <div class="section-header">
+          <span class="section-tag">第二課・核心符號</span>
+          <h2>認識八卦：八個自然界的原型密碼</h2>
+          <p>把三條爻疊在一起，總共會有 2 × 2 × 2 = 8 種組合，這就是「八卦」。記住它們，你就拿到讀懂 64 卦的萬能鑰匙！</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">一、互動八卦探索器（點擊任一卦查看詳解）</h3>
+          <p class="card-subtitle">古人編了一首超好背的《八卦取象歌》口訣，幫你一眼認出符號形狀：</p>
+          <div class="highlight-box" style="text-align:center;font-family:var(--font-serif);font-size:16.5px;">
+            「乾三連，坤六斷；震仰盂，艮覆碗；離中虛，坎中滿；兌上缺，巽下斷。」
+          </div>
+          <div class="trigram-grid" id="trigramGrid"></div>
+          <div class="trigram-detail-panel" id="trigramDetail"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">🎮 互動小遊戲：八卦速記配對挑戰</h3>
+          <p class="card-subtitle">看符號選對應的「卦名與自然象徵」，連續答對幾題就能把八卦牢記在心！</p>
+          <div id="trigramGameArea" style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:22px;text-align:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13.5px;color:var(--ink-secondary);">
+              <span id="tgScore">目前連勝：0 題</span>
+              <button class="btn btn-secondary btn-sm" onclick="nextTrigramQuestion()">換一題</button>
+            </div>
+            <div id="tgSymbol" style="font-size:68px;line-height:1.1;margin:8px 0;">☰</div>
+            <div id="tgHint" style="font-size:13.5px;color:var(--gold);margin-bottom:16px;min-height:22px;"></div>
+            <div id="tgOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:620px;margin:0 auto;"></div>
+            <div id="tgFeedback" style="margin-top:14px;font-size:14.5px;min-height:24px;font-weight:600;"></div>
+          </div>
+        </div>
+
+        <div class="lesson-nav-footer">
+          <button class="btn btn-secondary" onclick="navigateTo('lesson1')">← 上一課：陰陽四象</button>
+          <button class="btn btn-bamboo" onclick="completeLesson('lesson2', 'lesson3')">完成第二課，前往六十四卦 →</button>
+        </div>
+      </section>
+
+      <!-- 第三課：六十四卦與六爻位階 -->
+      <section class="lesson-section" id="lesson3">
+        <div class="section-header">
+          <span class="section-tag">第三課・結構組合</span>
+          <h2>六十四卦與六爻位階：看懂一張卦的立體故事</h2>
+          <p>把兩個八卦上下重疊（8 × 8 = 64），就成了「六十四卦」。<strong>下卦代表內在/自己/起點，上卦代表外在/環境/結果</strong>；六條爻則是由下往上的時間發展軸。</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">一、互動組卦台：親手拼出全部 64 卦！</h3>
+          <p class="card-subtitle">自由選擇一個「上卦（外卦）」和一個「下卦（內卦）」，立刻看看它們會碰撞出哪一卦的智慧：</p>
+          <div class="hex-builder-layout">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;color:var(--cinnabar);">① 選擇上卦（外卦・環境/對手）</div>
+              <div class="trigram-picker" id="upperPicker"></div>
+
+              <div style="font-size:13.5px;font-weight:700;color:var(--bamboo);">② 選擇下卦（內卦・自己/根基）</div>
+              <div class="trigram-picker" id="lowerPicker"></div>
+
+              <button class="btn btn-secondary btn-sm" onclick="randomHexagram()" style="width:100%;">🎲 隨機組合一卦試試看</button>
+            </div>
+
+            <div id="hexBuilderResult" style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:22px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">二、六爻位置密碼：永遠「由下往上」讀！</h3>
+          <p class="card-subtitle">就像蓋大樓或種樹，易經的六條爻是從最底層（初爻）一路往上生長到頂層（上爻）。<strong>點擊下方任一條爻</strong>，查看它對應的人生階段：</p>
+          <div class="dual-grid" style="align-items:center;">
+            <div style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:18px;">
+              <div class="hex-stack" id="positionInteractiveStack"></div>
+              <p style="text-align:center;font-size:12.5px;color:var(--ink-muted);margin-top:10px;">▲ 由下往上：初爻（地基）→ 上爻（頂點）</p>
+            </div>
+            <div id="positionDetailBox" style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:22px;"></div>
+          </div>
+        </div>
+
+        <div class="lesson-nav-footer">
+          <button class="btn btn-secondary" onclick="navigateTo('lesson2')">← 上一課：認識八卦</button>
+          <button class="btn btn-bamboo" onclick="completeLesson('lesson3', 'lesson4')">完成第三課，學習起卦原理 →</button>
+        </div>
+      </section>
+
+      <!-- 第四課：金錢卦原理與動爻變卦 -->
+      <section class="lesson-section" id="lesson4">
+        <div class="section-header">
+          <span class="section-tag">第四課・卜卦核心</span>
+          <h2>金錢卦原理、動爻變卦與提問心法</h2>
+          <p>終於來到「怎麼卜卦」的核心原理！學會最經典的三枚銅錢法，並搞懂易經最迷人的機制——「物極必反」的動爻與變卦。</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">一、三枚銅錢點數實驗室（點擊銅錢手動翻面！）</h3>
+          <p class="card-subtitle">
+            在三枚銅錢法中，我們通常約定：<strong>背面（無字花紋面）＝ 3（陽）</strong>，<strong>正面（有字面）＝ 2（陰）</strong>。三枚相加只會得到 <strong>6、7、8、9</strong> 四種總和。點點看下方銅錢，感受四種結果：
+          </p>
+          <div style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:24px 20px;text-align:center;">
+            <div class="coins-row" id="demoCoinsRow"></div>
+            <div id="demoCoinResult" style="margin-top:34px;"></div>
+          </div>
+          <div class="highlight-box" style="margin-top:16px;">
+            <strong>💡 新手必背口訣：「六老陰、七少陽、八少陰、九老陽；逢六與九為動爻！」</strong><br />
+            ・<strong>7 (少陽)</strong> 與 <strong>8 (少陰)</strong>：能量穩定，是「靜爻」，保持不變。<br />
+            ・<strong>9 (老陽 ○)</strong> 與 <strong>6 (老陰 ×)</strong>：能量走到極致，物極必反，是「動爻」！陽極變陰、陰極變陽。
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">二、動爻與變卦互動演示（點擊本卦的任一爻！）</h3>
+          <p class="card-subtitle">如果起卦過程中出現動爻，原本的卦（<strong>本卦＝現況</strong>）就會在動爻位置翻轉陰陽，衍生出一個新卦（<strong>變卦＝未來趨勢</strong>）。點擊左側本卦的任一條爻，親眼看看怎麼變：</p>
+          <div class="transform-arena" id="transformArena"></div>
+          <div id="transformRuleBox" class="highlight-box bamboo" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">三、卜卦前的「三不原則」與提問心法</h3>
+          <p class="card-subtitle">古人說「<strong>不誠不占、不義不占、不疑不占</strong>」（心不在焉不占、違背良心不占、沒猶豫的事或已經占過不重複占）。學會問出好問題，解卦就成功了一半：</p>
+          <div class="dual-grid" style="margin-bottom:0;">
+            <div class="highlight-box cinnabar" style="margin:0;">
+              <strong>❌ 不推薦的問法（太模糊或無法行動）</strong>
+              <ul style="margin:8px 0 0 18px;font-size:14px;">
+                <li>「我這輩子會不會發財？」（範圍太大、沒時間軸）</li>
+                <li>「他到底愛不愛我？」（只問他人內心、自己無法行動）</li>
+                <li>「剛才占的不好，我再重占一次！」（一事不二占）</li>
+              </ul>
+            </div>
+            <div class="highlight-box bamboo" style="margin:0;">
+              <strong>✅ 黃金好問題公式（主體＋具體選項＋時間範圍）</strong>
+              <ul style="margin:8px 0 0 18px;font-size:14px;">
+                <li>「如果我接受 A 公司的錄取，未來半年的工作發展如何？」</li>
+                <li>「接下來三個月，我該如何調整讀書方式來準備考試？」</li>
+                <li>「我與朋友合夥這個專案，需要注意什麼潛在風險？」</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="lesson-nav-footer">
+          <button class="btn btn-secondary" onclick="navigateTo('lesson3')">← 上一課：六十四卦</button>
+          <button class="btn btn-bamboo" onclick="completeLesson('lesson4', 'lesson5')">完成第四課，進入實戰卜卦室 →</button>
+        </div>
+      </section>
+
+      <!-- 第五課：實戰卜卦模擬室 -->
+      <section class="lesson-section" id="lesson5">
+        <div class="section-header">
+          <span class="section-tag">第五課・親手實作</span>
+          <h2>實戰卜卦模擬室：體驗完整的金錢卦占卜</h2>
+          <p>深呼吸三次，在心中默念一個你目前真正想了解的問題，然後依序搖出六條爻（由初爻到上爻），系統會一步步教你怎麼讀懂自己的卦！</p>
+        </div>
+
+        <div class="card" id="divStep1">
+          <h3 class="card-title">步驟一：靜心寫下你的問題</h3>
+          <input type="text" id="divQuestionInput" class="divination-input" placeholder="例如：如果我今年主動爭取轉調到新部門，未來半年的發展如何？" />
+          <div id="questionQualityHint" style="font-size:13px;color:var(--ink-secondary);margin-bottom:8px;"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">還沒想到問題？點選一個練習情境試試看：</div>
+          <div class="preset-questions">
+            <button class="preset-pill" onclick="setPresetQuestion('如果我接受這個新工作機會，未來半年的適應與發展會如何？')">💼 轉職評估</button>
+            <button class="preset-pill" onclick="setPresetQuestion('接下來三個月，我該如何突破目前的學習瓶頸？')">📚 學習成長</button>
+            <button class="preset-pill" onclick="setPresetQuestion('我目前與這位對象的關係，適合進一步主動推進嗎？')">💬 情感互動</button>
+            <button class="preset-pill" onclick="setPresetQuestion('如果我和夥伴啟動這個副業計畫，最需要注意什麼風險？')">🚀 合作副業</button>
+          </div>
+        </div>
+
+        <div class="card" id="divStep2">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h3 class="card-title" style="margin-bottom:0;">步驟二：六次搖銅錢起卦（<span id="tossProgressLabel">0 / 6 爻</span>）</h3>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="quickDivBtn" onclick="quickCompleteDivination()">⚡ 一鍵快速起卦</button>
+              <button class="btn btn-secondary btn-sm" onclick="resetDivination()">↺ 重新開始</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:24px 20px;margin-top:16px;text-align:center;">
+            <div class="coins-row" id="liveCoinsRow"></div>
+            <div style="margin-top:36px;">
+              <button class="btn btn-primary" id="tossCoinBtn" onclick="tossOneLine()" style="padding:12px 30px;font-size:16px;">🪙 搖出第 1 爻（初爻）</button>
+            </div>
+            <p id="liveTossHint" style="font-size:13.5px;color:var(--ink-secondary);margin-top:10px;">每次搖出 3 枚銅錢，從最底部的「初爻」往上堆疊到「上爻」。</p>
+          </div>
+
+          <div class="toss-log" id="tossLog"></div>
+        </div>
+
+        <!-- 解卦報告區（完成 6 爻後顯示） -->
+        <div id="divResultContainer" style="display:none;"></div>
+
+        <!-- 卜卦學習日誌 -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 class="card-title" style="margin-bottom:0;">📓 我的卜卦練習日誌</h3>
+            <button class="btn btn-secondary btn-sm" onclick="clearJournal()">清除紀錄</button>
+          </div>
+          <p class="card-subtitle">記錄每次練習的卦象與心得，過一段時間回頭驗證，是學好易經最快的方法！</p>
+          <div id="journalList"></div>
+        </div>
+
+        <div class="lesson-nav-footer">
+          <button class="btn btn-secondary" onclick="navigateTo('lesson4')">← 上一課：金錢卦原理</button>
+          <button class="btn btn-bamboo" onclick="completeLesson('lesson5', 'lesson6')">完成第五課，進入案例工坊與總測驗 →</button>
+        </div>
+      </section>
+
+      <!-- 第六課：生活案例工坊與總測驗 -->
+      <section class="lesson-section" id="lesson6">
+        <div class="section-header">
+          <span class="section-tag">第六課・融會貫通</span>
+          <h2>生活應用案例工坊與結業測驗</h2>
+          <p>紙上談兵不如實戰演練！試著扮演解卦老師，分析三個常見的生活情境，最後完成 8 題綜合測驗，正式踏入易經之門。</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">一、真實生活案例演練</h3>
+          <div class="evolution-stage-tabs" id="caseTabs"></div>
+          <div id="caseContent"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">二、易學堂結業綜合測驗（共 8 題）</h3>
+          <p class="card-subtitle">檢核你對陰陽、八卦、六爻、銅錢起卦與提問心法的掌握程度：</p>
+          <div id="finalQuizContainer"></div>
+          <div id="finalQuizScoreBox" style="display:none;" class="highlight-box bamboo"></div>
+        </div>
+
+        <div class="lesson-nav-footer">
+          <button class="btn btn-secondary" onclick="navigateTo('lesson5')">← 上一課：實戰卜卦模擬室</button>
+          <button class="btn btn-primary" onclick="completeLesson('lesson6', 'home')">🎓 標記結業並回到總覽</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 64卦速查圖鑑彈窗 -->
+  <div class="modal-backdrop" id="catalogModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="serif" style="font-size:20px;">📖 六十四卦白話速查圖鑑</h3>
+        <button class="btn btn-secondary btn-sm" id="closeCatalogBtn">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="catalogSearch" class="divination-input" style="margin-top:0;" placeholder="搜尋卦名、關鍵字或自然象徵（例如：泰、謙、水雷、事業、等待...）" />
+        <div id="catalogDetailPreview" style="display:none;background:var(--bg-paper);border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:18px;margin-bottom:16px;"></div>
+        <div class="hex-catalog-grid" id="catalogGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/iching-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
