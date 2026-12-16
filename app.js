@@ -17,6 +17,8 @@ let builderLower = 'qian'; // 預設「地天泰」讓新手一進來就看到�
 let selectedLinePos = 0;
 
 let demoCoins = [3, 3, 2]; // 3=背(陽), 2=字(陰)
+let probSimCounts = { 6: 0, 7: 0, 8: 0, 9: 0 };
+let probSimTotal = 0;
 // 第四課動爻示範預設本卦：水雷屯 (#3) [1,0,0, 0,1,0] (下震100, 上坎010)
 let transformBaseLines = [1, 0, 0, 0, 1, 0];
 let transformMovingSet = new Set([0]); // 預設初爻動
@@ -372,16 +374,16 @@ function renderDemoCoins() {
 
   const sum = demoCoins.reduce((a, b) => a + b, 0);
   const infoMap = {
-    6: { title: '老陰（6 分・三字面）', bit: 0, moving: true, mark: '× 動爻', desc: '陰氣走到極致！本卦畫「陰爻 (⚋)」，但因為物極必反，在變卦中會翻轉成「陽爻 (⚊)」。' },
-    7: { title: '少陽（7 分・一背兩字）', bit: 1, moving: false, mark: '靜爻', desc: '穩定的陽爻！本卦與變卦都保持「陽爻 (⚊)」，不發生變化。' },
-    8: { title: '少陰（8 分・兩背一字）', bit: 0, moving: false, mark: '靜爻', desc: '穩定的陰爻！本卦與變卦都保持「陰爻 (⚋)」，不發生變化。' },
-    9: { title: '老陽（9 分・三背面）', bit: 1, moving: true, mark: '○ 動爻', desc: '陽氣走到極致！本卦畫「陽爻 (⚊)」，但因為物極必反，在變卦中會翻轉成「陰爻 (⚋)」。' }
+    6: { title: '老陰（6 分・三字面）', prob: '1/8（12.5%）', bit: 0, moving: true, mark: '× 動爻', desc: '陰氣走到極致！本卦畫「陰爻 (⚋)」，但因為物極必反，在變卦中會翻轉成「陽爻 (⚊)」。' },
+    7: { title: '少陽（7 分・一背兩字）', prob: '3/8（37.5%）', bit: 1, moving: false, mark: '靜爻', desc: '穩定的陽爻！本卦與變卦都保持「陽爻 (⚊)」，不發生變化。' },
+    8: { title: '少陰（8 分・兩背一字）', prob: '3/8（37.5%）', bit: 0, moving: false, mark: '靜爻', desc: '穩定的陰爻！本卦與變卦都保持「陰爻 (⚋)」，不發生變化。' },
+    9: { title: '老陽（9 分・三背面）', prob: '1/8（12.5%）', bit: 1, moving: true, mark: '○ 動爻', desc: '陽氣走到極致！本卦畫「陽爻 (⚊)」，但因為物極必反，在變卦中會翻轉成「陰爻 (⚋)」。' }
   };
   const info = infoMap[sum];
 
   document.getElementById('demoCoinResult').innerHTML = `
     <div style="font-size:15px;color:var(--ink-secondary);margin-bottom:8px;">
-      算式：<strong>${demoCoins.join(' + ')} = ${sum} 分</strong>
+      算式：<strong>${demoCoins.join(' + ')} = ${sum} 分</strong>　｜　出現機率：<strong style="color:var(--gold);">${info.prob}</strong>
     </div>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0;">
       ${renderYaoHTML(info.bit, info.moving, 'large')}
@@ -391,6 +393,79 @@ function renderDemoCoins() {
     </div>
     <p style="font-size:14px;color:var(--ink-secondary);max-width:540px;margin:6px auto 0;">${info.desc}</p>
   `;
+}
+
+function renderCoinProbabilityChart() {
+  const rows = [
+    { score: 6, name: '老陰（× 動爻）', fraction: '1/8', pct: 12.5, moving: true, combos: '1 種組合：(2, 2, 2) 三枚皆正面' },
+    { score: 7, name: '少陽（靜爻）', fraction: '3/8', pct: 37.5, moving: false, combos: '3 種組合：(2, 2, 3)、(2, 3, 2)、(3, 2, 2) 兩正一反' },
+    { score: 8, name: '少陰（靜爻）', fraction: '3/8', pct: 37.5, moving: false, combos: '3 種組合：(3, 3, 2)、(3, 2, 3)、(2, 3, 3) 一正兩反' },
+    { score: 9, name: '老陽（○ 動爻）', fraction: '1/8', pct: 12.5, moving: true, combos: '1 種組合：(3, 3, 3) 三枚皆背面' }
+  ];
+
+  const chart = document.getElementById('coinProbChart');
+  if (!chart) return;
+
+  chart.innerHTML = rows.map(r => {
+    const simCount = probSimCounts[r.score];
+    const simPct = probSimTotal > 0 ? ((simCount / probSimTotal) * 100).toFixed(1) : null;
+    // 用 50% 當滿格讓 12.5% 與 37.5% 的 1:3 視覺對比更鮮明
+    const theoryWidth = (r.pct / 50) * 100;
+    const simWidth = simPct !== null ? Math.min(100, (Number(simPct) / 50) * 100) : 0;
+
+    return `
+      <div class="prob-row ${r.moving ? 'is-moving' : ''}">
+        <div class="prob-row-head">
+          <div>
+            <strong class="serif" style="font-size:16px;color:${r.moving ? 'var(--cinnabar)' : 'var(--ink-primary)'};">
+              ${r.score} 分・${r.name}
+            </strong>
+          </div>
+          <div style="font-size:13.5px;font-weight:700;">
+            理論機率：${r.fraction}（${r.pct.toFixed(1)}%）
+            ${simPct !== null ? `<span style="color:var(--gold);margin-left:10px;">｜ 實測：${simCount} 次（${simPct}%）</span>` : ''}
+          </div>
+        </div>
+        <div class="prob-bar-track" title="理論機率 ${r.pct}%">
+          <div class="prob-bar-fill ${r.moving ? 'moving' : 'static'}" style="width:${theoryWidth}%;"></div>
+        </div>
+        ${simPct !== null ? `
+          <div class="prob-bar-track" style="height:7px;margin-top:5px;" title="模擬實測 ${simPct}%">
+            <div class="prob-bar-fill sim" style="width:${simWidth}%;"></div>
+          </div>
+        ` : ''}
+        <div class="prob-combos">${r.combos}</div>
+      </div>
+    `;
+  }).join('');
+
+  const statusEl = document.getElementById('simStatusText');
+  if (statusEl) {
+    if (probSimTotal === 0) {
+      statusEl.textContent = '尚未開始模擬（點擊按鈕大量擲銅錢，觀察實測比例如何逼近理論值！）';
+    } else {
+      const movingPct = (((probSimCounts[6] + probSimCounts[9]) / probSimTotal) * 100).toFixed(1);
+      const staticPct = (((probSimCounts[7] + probSimCounts[8]) / probSimTotal) * 100).toFixed(1);
+      const yinPct = (((probSimCounts[6] + probSimCounts[8]) / probSimTotal) * 100).toFixed(1);
+      const yangPct = (((probSimCounts[7] + probSimCounts[9]) / probSimTotal) * 100).toFixed(1);
+      statusEl.innerHTML = `已累計模擬 <strong>${probSimTotal.toLocaleString()}</strong> 次 — 實測靜爻 <strong>${staticPct}%</strong> / 動爻 <strong>${movingPct}%</strong>；陰爻 <strong>${yinPct}%</strong> / 陽爻 <strong>${yangPct}%</strong>`;
+    }
+  }
+}
+
+function runCoinProbabilitySim(times) {
+  for (let i = 0; i < times; i++) {
+    const sum = (Math.random() < 0.5 ? 2 : 3) + (Math.random() < 0.5 ? 2 : 3) + (Math.random() < 0.5 ? 2 : 3);
+    probSimCounts[sum]++;
+    probSimTotal++;
+  }
+  renderCoinProbabilityChart();
+}
+
+function resetCoinProbabilitySim() {
+  probSimCounts = { 6: 0, 7: 0, 8: 0, 9: 0 };
+  probSimTotal = 0;
+  renderCoinProbabilityChart();
 }
 
 function toggleDemoCoin(idx) {
@@ -907,6 +982,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderHexBuilder();
   renderPositionExplorer();
   renderDemoCoins();
+  renderCoinProbabilityChart();
   renderTransformArena();
   renderLiveCoins([3, 2, 3], false);
   renderJournal();

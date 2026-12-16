@@ -339,14 +339,52 @@
         </div>
 
         <div class="card">
-          <h3 class="card-title">二、動爻與變卦互動演示（點擊本卦的任一爻！）</h3>
+          <h3 class="card-title">二、機率小知識：為什麼「靜爻」比「動爻」常見？</h3>
+          <p class="card-subtitle">
+            三枚銅錢同時擲出，每枚都有正面（2 分）與背面（3 分）2 種結果，總共有 <strong>2 × 2 × 2 = 8 種等機率組合</strong>。來看看 6、7、8、9 分各自的數學機率與設計巧思：
+          </p>
+
+          <div class="prob-chart" id="coinProbChart"></div>
+
+          <div class="dual-grid" style="margin:16px 0;">
+            <div class="highlight-box bamboo" style="margin:0;">
+              <strong>⚖️ 穩定與變化的比例（75% vs 25%）</strong><br />
+              ・<strong>靜爻（7 分＋8 分）</strong>合計 <strong>6/8 = 75%</strong><br />
+              ・<strong>動爻（6 分＋9 分）</strong>合計 <strong>2/8 = 25%</strong><br />
+              <span style="font-size:13px;color:var(--ink-secondary);">象徵局勢大多數面向維持穩定，只有少數關鍵點會觸發「物極必反」的變卦。</span>
+            </div>
+            <div class="highlight-box" style="margin:0;">
+              <strong>☯ 陰陽完全平衡（50% vs 50%）</strong><br />
+              ・<strong>陰爻（6 分＋8 分）</strong>合計 <strong>4/8 = 50%</strong><br />
+              ・<strong>陽爻（7 分＋9 分）</strong>合計 <strong>4/8 = 50%</strong><br />
+              <span style="font-size:13px;color:var(--ink-secondary);">雖然動爻較少，但整體出現陰爻與陽爻的機會完全均等，不偏不倚。</span>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:16px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <strong class="serif" style="font-size:16px;">🧪 互動機率驗證：大數法則模擬器</strong>
+                <div style="font-size:13px;color:var(--ink-secondary);" id="simStatusText">尚未開始模擬（點擊按鈕大量擲銅錢，觀察實測比例如何逼近理論值！）</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="runCoinProbabilitySim(100)">🎲 模擬擲 100 次</button>
+                <button class="btn btn-bamboo btn-sm" onclick="runCoinProbabilitySim(1000)">🚀 模擬擲 1,000 次</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetCoinProbabilitySim()">↺ 重置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">三、動爻與變卦互動演示（點擊本卦的任一爻！）</h3>
           <p class="card-subtitle">如果起卦過程中出現動爻，原本的卦（<strong>本卦＝現況</strong>）就會在動爻位置翻轉陰陽，衍生出一個新卦（<strong>變卦＝未來趨勢</strong>）。點擊左側本卦的任一條爻，親眼看看怎麼變：</p>
           <div class="transform-arena" id="transformArena"></div>
           <div id="transformRuleBox" class="highlight-box bamboo" style="margin-top:14px;"></div>
         </div>
 
         <div class="card">
-          <h3 class="card-title">三、卜卦前的「三不原則」與提問心法</h3>
+          <h3 class="card-title">四、卜卦前的「三不原則」與提問心法</h3>
           <p class="card-subtitle">古人說「<strong>不誠不占、不義不占、不疑不占</strong>」（心不在焉不占、違背良心不占、沒猶豫的事或已經占過不重複占）。學會問出好問題，解卦就成功了一半：</p>
           <div class="dual-grid" style="margin-bottom:0;">
             <div class="highlight-box cinnabar" style="margin:0;">
