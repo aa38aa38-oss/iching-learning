@@ -2,10 +2,25 @@
 
 const STORAGE_PROGRESS_KEY = 'iching_academy_progress_v1';
 const STORAGE_JOURNAL_KEY = 'iching_academy_journal_v1';
+const STORAGE_MASTERY_KEY = 'iching_academy_mastery_v1';
 
 // 全域狀態
 let completedLessons = new Set(JSON.parse(localStorage.getItem(STORAGE_PROGRESS_KEY) || '[]'));
 let journalEntries = JSON.parse(localStorage.getItem(STORAGE_JOURNAL_KEY) || '[]');
+let masteredHexagrams = new Set(JSON.parse(localStorage.getItem(STORAGE_MASTERY_KEY) || '[]'));
+
+// 64卦系列記憶館狀態（預設上火系列，呼應用戶學習法）
+const SERIES_DISPLAY_ORDER = ['qian', 'kun', 'dui', 'xun', 'zhen', 'gen', 'li', 'kan'];
+let studioAxis = 'upper'; // 'upper' | 'lower'
+let studioSeriesId = 'li';
+let studioMode = 'stories'; // 'stories' | 'flashcards' | 'quiz'
+let flashcardDeck = [];
+let flashcardIdx = 0;
+let flashcardFlipped = false;
+let seriesQuizItems = [];
+let seriesQuizIdx = 0;
+let seriesQuizScore = 0;
+let seriesQuizAnswered = false;
 
 // 各課互動狀態
 let selectedTrigramId = 'qian';
@@ -943,6 +958,365 @@ function escapeHTML(str) {
   return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
 
+// ============== 64 卦系列圖像記憶館 ==============
+
+function getSeriesHexagrams(axis, trigramId) {
+  return SERIES_DISPLAY_ORDER.map(otherId => {
+    const key = axis === 'upper' ? `${trigramId}_${otherId}` : `${otherId}_${trigramId}`;
+    return HEXAGRAM_BY_TRIGRAMS[key];
+  }).filter(Boolean);
+}
+
+function saveMastery() {
+  localStorage.setItem(STORAGE_MASTERY_KEY, JSON.stringify([...masteredHexagrams]));
+}
+
+function toggleMasteredHex(num) {
+  if (masteredHexagrams.has(num)) masteredHexagrams.delete(num);
+  else masteredHexagrams.add(num);
+  saveMastery();
+  renderStudio();
+}
+
+function setStudioAxis(axis) {
+  studioAxis = axis;
+  document.getElementById('axisUpperBtn').classList.toggle('active', axis === 'upper');
+  document.getElementById('axisLowerBtn').classList.toggle('active', axis === 'lower');
+  document.getElementById('seriesPickerLabel').textContent =
+    axis === 'upper'
+      ? '選擇你想先攻克的「上卦能量系列」（點選切換 8 卦）：'
+      : '選擇你想先攻克的「下卦能量系列」（點選切換 8 卦）：';
+  initStudioDeckAndQuiz();
+  renderStudio();
+}
+
+function selectStudioSeries(trigramId) {
+  studioSeriesId = trigramId;
+  initStudioDeckAndQuiz();
+  renderStudio();
+}
+
+function setStudioMode(mode) {
+  studioMode = mode;
+  document.querySelectorAll('#studioModeTabs .stage-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  if (mode === 'flashcards') {
+    initFlashcardDeck(false);
+  } else if (mode === 'quiz') {
+    initSeriesQuiz();
+  }
+  renderStudioModeContent();
+}
+
+function initStudioDeckAndQuiz() {
+  initFlashcardDeck(false);
+  initSeriesQuiz();
+}
+
+function initFlashcardDeck(shuffle = false) {
+  flashcardDeck = [...getSeriesHexagrams(studioAxis, studioSeriesId)];
+  if (shuffle) {
+    flashcardDeck.sort(() => Math.random() - 0.5);
+  }
+  flashcardIdx = 0;
+  flashcardFlipped = false;
+}
+
+function initSeriesQuiz() {
+  const list = getSeriesHexagrams(studioAxis, studioSeriesId);
+  seriesQuizItems = [...list]
+    .sort(() => Math.random() - 0.5)
+    .map((hex, idx) => {
+      const others = list.filter(h => h.num !== hex.num).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [hex, ...others].sort(() => Math.random() - 0.5);
+      return {
+        hex,
+        options,
+        type: idx % 2 === 0 ? 'scene' : 'combo'
+      };
+    });
+  seriesQuizIdx = 0;
+  seriesQuizScore = 0;
+  seriesQuizAnswered = false;
+}
+
+function renderStudio() {
+  const totalMastered = masteredHexagrams.size;
+  const pct = Math.round((totalMastered / 64) * 100);
+  const badge = document.getElementById('studioMasteryBadge');
+  if (badge) badge.textContent = `${totalMastered}/64`;
+  const progText = document.getElementById('studioProgressText');
+  if (progText) progText.textContent = `${totalMastered} / 64 卦（${pct}%）`;
+  const progBar = document.getElementById('studioProgressBarFill');
+  if (progBar) progBar.style.width = `${pct}%`;
+
+  // 渲染 8 系列選擇器
+  const grid = document.getElementById('seriesSelectorGrid');
+  if (!grid) return;
+  grid.innerHTML = SERIES_DISPLAY_ORDER.map(id => {
+    const t = TRIGRAM_MAP[id];
+    const hexList = getSeriesHexagrams(studioAxis, id);
+    const doneInSeries = hexList.filter(h => masteredHexagrams.has(h.num)).length;
+    const isActive = id === studioSeriesId;
+    const allDone = doneInSeries === 8;
+    const prefix = studioAxis === 'upper' ? '上' : '下';
+    return `
+      <button class="series-btn ${isActive ? 'active' : ''} ${allDone ? 'all-mastered' : ''}" onclick="selectStudioSeries('${id}')">
+        <span style="font-size:24px;line-height:1.1;">${t.natureIcon}</span>
+        <strong class="serif" style="font-size:15px;">${prefix}${t.nature}（${t.name}）</strong>
+        <span class="series-count">${allDone ? '✓ 8/8' : `${doneInSeries}/8`}</span>
+      </button>
+    `;
+  }).join('');
+
+  // 系列總覽說明
+  const activeT = TRIGRAM_MAP[studioSeriesId];
+  const prefix = studioAxis === 'upper' ? '上' : '下';
+  document.getElementById('seriesBanner').innerHTML = `
+    <strong>${activeT.natureIcon} 目前學習系列：「${prefix}${activeT.nature}（${activeT.name}${activeT.symbol}）」八卦組</strong><br />
+    ${SERIES_THEMES[studioAxis][studioSeriesId]}
+  `;
+
+  renderStudioModeContent();
+}
+
+function renderStudioModeContent() {
+  const container = document.getElementById('studioModeContent');
+  if (!container) return;
+
+  if (studioMode === 'stories') {
+    const list = getSeriesHexagrams(studioAxis, studioSeriesId);
+    container.innerHTML = `
+      <div class="story-cards-grid">
+        ${list.map(h => {
+          const st = HEXAGRAM_STORIES[h.num];
+          const upT = TRIGRAM_MAP[h.upper];
+          const lowT = TRIGRAM_MAP[h.lower];
+          const lines = getLinesFromHexagram(h);
+          const isDone = masteredHexagrams.has(h.num);
+          return `
+            <div class="story-card ${isDone ? 'mastered' : ''}">
+              <div class="story-card-header">
+                <div>
+                  <span class="energy-formula-pill">
+                    上 ${upT.natureIcon}${upT.nature}(${upT.name}) ＋ 下 ${lowT.natureIcon}${lowT.nature}(${lowT.name})
+                  </span>
+                  <h4 class="serif" style="font-size:21px;margin-top:6px;">
+                    ${h.symbol} 第${h.num}卦・${h.fullName}
+                  </h4>
+                </div>
+                <div class="story-mini-hex" title="六爻由下往上">
+                  ${[5,4,3,2,1,0].map(i => renderYaoHTML(lines[i])).join('')}
+                </div>
+              </div>
+
+              <div class="story-visual-box">
+                <div class="story-scene-icon">${st.icon}</div>
+                <div>
+                  <div style="font-size:11.5px;color:var(--ink-muted);font-weight:700;">🖼️ 腦中圖像畫面</div>
+                  <strong style="font-size:14.5px;color:var(--ink-primary);">${st.scene}</strong>
+                </div>
+              </div>
+
+              <div class="story-hook">💡 ${st.hook}</div>
+              <p class="story-body">${st.story}</p>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border-soft);gap:8px;">
+                <span style="font-size:12px;color:var(--ink-muted);">${h.keywords.join('・')}</span>
+                <button class="btn btn-sm ${isDone ? 'btn-bamboo' : 'btn-secondary'}" onclick="toggleMasteredHex(${h.num})">
+                  ${isDone ? '✓ 已記住' : '標記已記住'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-primary" onclick="setStudioMode('flashcards')">🃏 看完這 8 個故事了！立刻用翻牌閃卡複習 →</button>
+      </div>
+    `;
+  } else if (studioMode === 'flashcards') {
+    const h = flashcardDeck[flashcardIdx];
+    const st = HEXAGRAM_STORIES[h.num];
+    const upT = TRIGRAM_MAP[h.upper];
+    const lowT = TRIGRAM_MAP[h.lower];
+    const lines = getLinesFromHexagram(h);
+    const isDone = masteredHexagrams.has(h.num);
+
+    container.innerHTML = `
+      <div class="flashcard-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--ink-secondary);">
+          <span>卡片進度：<strong>${flashcardIdx + 1} / ${flashcardDeck.length}</strong> ${isDone ? '（<span style="color:var(--bamboo);font-weight:700;">✓ 已記住</span>）' : ''}</span>
+          <button class="btn btn-secondary btn-sm" onclick="shuffleStudioFlashcards()">🔀 打亂順序</button>
+        </div>
+
+        <div class="flashcard-box ${flashcardFlipped ? 'flipped' : ''}" onclick="flipStudioFlashcard()">
+          ${!flashcardFlipped ? `
+            <span class="energy-formula-pill" style="font-size:14px;padding:6px 14px;margin-bottom:14px;">
+              上卦 ${upT.natureIcon} ${upT.nature}（${upT.name}） ＋ 下卦 ${lowT.natureIcon} ${lowT.nature}（${lowT.name}）
+            </span>
+            <div class="hex-stack" style="gap:7px;margin:10px 0 16px;">
+              ${[5,4,3,2,1,0].map(i => renderYaoHTML(lines[i])).join('')}
+            </div>
+            <p style="font-size:15px;font-weight:600;color:var(--ink-primary);">想一想：這兩個能量相遇會形成什麼畫面？是哪一卦？</p>
+            <p style="font-size:13px;color:var(--cinnabar);margin-top:8px;">👆 點擊卡片翻面看解答與故事</p>
+          ` : `
+            <div style="font-size:46px;line-height:1.1;margin-bottom:6px;">${st.icon}</div>
+            <h4 class="serif" style="font-size:26px;color:var(--cinnabar);margin-bottom:6px;">${h.symbol} ${h.fullName}（第 ${h.num} 卦）</h4>
+            <div style="font-size:15px;font-weight:700;margin-bottom:10px;">🖼️ ${st.scene}</div>
+            <div class="story-hook" style="text-align:left;width:100%;margin-bottom:10px;">💡 ${st.hook}</div>
+            <p style="font-size:13.8px;color:var(--ink-secondary);text-align:left;">${st.story}</p>
+          `}
+        </div>
+
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn btn-secondary" onclick="prevStudioFlashcard()">← 上一張</button>
+          <button class="btn btn-secondary" onclick="flipStudioFlashcard()">🔄 ${flashcardFlipped ? '翻回正面' : '翻面看答案'}</button>
+          <button class="btn btn-bamboo" onclick="markFlashcardMasteredAndNext(${h.num})">✓ 記住了，下一張 →</button>
+        </div>
+      </div>
+    `;
+  } else {
+    // 系列速測挑戰
+    if (seriesQuizIdx >= seriesQuizItems.length) {
+      const activeT = TRIGRAM_MAP[studioSeriesId];
+      const prefix = studioAxis === 'upper' ? '上' : '下';
+      container.innerHTML = `
+        <div style="text-align:center;padding:26px 16px;background:var(--bg-paper);border-radius:var(--radius-md);border:1px solid var(--border-soft);">
+          <div style="font-size:54px;margin-bottom:8px;">${seriesQuizScore >= 7 ? '🏆' : '🌟'}</div>
+          <h4 class="serif" style="font-size:24px;margin-bottom:8px;">
+            「${prefix}${activeT.nature}系列」速測完成！得分：${seriesQuizScore} / ${seriesQuizItems.length}
+          </h4>
+          <p style="font-size:14.5px;color:var(--ink-secondary);margin-bottom:18px;">
+            ${seriesQuizScore === 8 ? '太神了！這個系列的 8 卦你已經完全印在腦海裡，可以挑戰下一個能量系列囉！' : '很棒的練習！多看一次答錯的圖像故事，馬上就能記牢！'}
+          </p>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn btn-primary" onclick="restartSeriesQuiz()">↺ 再測一次本系列</button>
+            <button class="btn btn-bamboo" onclick="markCurrentSeriesAllMastered()">✓ 將本系列 8 卦全部標記已記住</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const q = seriesQuizItems[seriesQuizIdx];
+    const st = HEXAGRAM_STORIES[q.hex.num];
+    const upT = TRIGRAM_MAP[q.hex.upper];
+    const lowT = TRIGRAM_MAP[q.hex.lower];
+
+    const promptHTML = q.type === 'scene'
+      ? `
+        <div style="font-size:38px;margin-bottom:6px;">${st.icon}</div>
+        <div style="font-size:13px;color:var(--gold);font-weight:700;margin-bottom:4px;">看圖像畫面猜卦象</div>
+        <h4 class="serif" style="font-size:21px;margin-bottom:8px;">「${st.scene}」</h4>
+        <p style="font-size:14px;color:var(--ink-secondary);">${st.story.replace(new RegExp(q.hex.name, 'g'), '「？」')}</p>
+      `
+      : `
+        <div style="font-size:13px;color:var(--gold);font-weight:700;margin-bottom:6px;">看上下能量組合猜卦象</div>
+        <h4 class="serif" style="font-size:23px;margin-bottom:8px;">
+          上卦 ${upT.natureIcon} ${upT.nature}（${upT.name}） ＋ 下卦 ${lowT.natureIcon} ${lowT.nature}（${lowT.name}）
+        </h4>
+        <p style="font-size:14px;color:var(--ink-secondary);">關鍵字提示：${q.hex.keywords.join('・')}</p>
+      `;
+
+    container.innerHTML = `
+      <div style="max-width:640px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-secondary);margin-bottom:12px;">
+          <span>第 <strong>${seriesQuizIdx + 1} / ${seriesQuizItems.length}</strong> 題</span>
+          <span>目前答對：<strong>${seriesQuizScore}</strong> 題</span>
+        </div>
+
+        <div style="background:var(--bg-paper);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:20px;text-align:center;margin-bottom:16px;">
+          ${promptHTML}
+        </div>
+
+        <div id="seriesQuizOptions">
+          ${q.options.map(opt => `
+            <button class="quiz-option" onclick="answerSeriesQuiz(${opt.num}, this)">
+              <strong class="serif" style="font-size:16px;">${opt.symbol} ${opt.fullName}</strong>
+              <span style="font-size:13px;color:var(--ink-secondary);margin-left:8px;">— ${opt.keywords[0]}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="seriesQuizFeedback" style="margin-top:12px;"></div>
+      </div>
+    `;
+  }
+}
+
+function flipStudioFlashcard() {
+  flashcardFlipped = !flashcardFlipped;
+  renderStudioModeContent();
+}
+
+function shuffleStudioFlashcards() {
+  initFlashcardDeck(true);
+  renderStudioModeContent();
+}
+
+function prevStudioFlashcard() {
+  flashcardIdx = (flashcardIdx - 1 + flashcardDeck.length) % flashcardDeck.length;
+  flashcardFlipped = false;
+  renderStudioModeContent();
+}
+
+function markFlashcardMasteredAndNext(num) {
+  masteredHexagrams.add(num);
+  saveMastery();
+  flashcardIdx = (flashcardIdx + 1) % flashcardDeck.length;
+  flashcardFlipped = false;
+  renderStudio();
+}
+
+function answerSeriesQuiz(chosenNum, btnEl) {
+  if (seriesQuizAnswered) return;
+  seriesQuizAnswered = true;
+  const q = seriesQuizItems[seriesQuizIdx];
+  const isCorrect = chosenNum === q.hex.num;
+  if (isCorrect) {
+    seriesQuizScore++;
+    masteredHexagrams.add(q.hex.num);
+    saveMastery();
+  }
+
+  document.querySelectorAll('#seriesQuizOptions .quiz-option').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.includes(q.hex.fullName)) b.classList.add('correct');
+    else if (b === btnEl && !isCorrect) b.classList.add('wrong');
+  });
+
+  const st = HEXAGRAM_STORIES[q.hex.num];
+  document.getElementById('seriesQuizFeedback').innerHTML = `
+    <div class="highlight-box ${isCorrect ? 'bamboo' : 'cinnabar'}">
+      <strong>${isCorrect ? '✅ 答對了！（已自動標記為已記住）' : `❌ 正確答案是：${q.hex.fullName}`}</strong><br />
+      💡 ${st.hook}
+    </div>
+    <div style="text-align:right;margin-top:10px;">
+      <button class="btn btn-primary btn-sm" onclick="nextSeriesQuizQuestion()">
+        ${seriesQuizIdx + 1 < seriesQuizItems.length ? '下一題 →' : '查看測驗成績 →'}
+      </button>
+    </div>
+  `;
+}
+
+function nextSeriesQuizQuestion() {
+  seriesQuizIdx++;
+  seriesQuizAnswered = false;
+  renderStudio();
+}
+
+function restartSeriesQuiz() {
+  initSeriesQuiz();
+  renderStudioModeContent();
+}
+
+function markCurrentSeriesAllMastered() {
+  getSeriesHexagrams(studioAxis, studioSeriesId).forEach(h => masteredHexagrams.add(h.num));
+  saveMastery();
+  renderStudio();
+}
+
 // ============== 初始化 ==============
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -981,6 +1355,8 @@ document.addEventListener('DOMContentLoaded', () => {
   nextTrigramQuestion();
   renderHexBuilder();
   renderPositionExplorer();
+  initStudioDeckAndQuiz();
+  renderStudio();
   renderDemoCoins();
   renderCoinProbabilityChart();
   renderTransformArena();

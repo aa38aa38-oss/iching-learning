@@ -69,6 +69,13 @@
           </button>
         </li>
         <li>
+          <button class="nav-item" data-target="studio">
+            <span class="nav-badge" style="background:var(--gold-light);color:var(--gold);">館</span>
+            <span>64 卦系列圖像記憶館</span>
+            <span class="nav-check" id="studioMasteryBadge" style="font-size:11.5px;color:var(--gold);">0/64</span>
+          </button>
+        </li>
+        <li>
           <button class="nav-item" data-target="lesson4">
             <span class="nav-badge">四</span>
             <span>金錢卦原理與動爻變卦</span>
@@ -108,6 +115,7 @@
           </p>
           <div class="btn-row">
             <button class="btn btn-primary" onclick="navigateTo('lesson1')">開始第一課：陰陽與兩儀 →</button>
+            <button class="btn btn-bamboo" onclick="navigateTo('studio')">🔥 64 卦系列圖像記憶館</button>
             <button class="btn btn-secondary" style="background:rgba(255,255,255,0.12);color:#FFFDF8;border-color:rgba(255,255,255,0.28);" onclick="navigateTo('lesson5')">直接體驗搖銅錢卜卦</button>
           </div>
         </div>
@@ -310,7 +318,62 @@
 
         <div class="lesson-nav-footer">
           <button class="btn btn-secondary" onclick="navigateTo('lesson2')">← 上一課：認識八卦</button>
-          <button class="btn btn-bamboo" onclick="completeLesson('lesson3', 'lesson4')">完成第三課，學習起卦原理 →</button>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="navigateTo('studio')">🔥 進入 64 卦系列圖像記憶館</button>
+            <button class="btn btn-bamboo" onclick="completeLesson('lesson3', 'lesson4')">完成第三課，學習起卦原理 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 專屬模組：64 卦系列圖像記憶館 -->
+      <section class="lesson-section" id="studio">
+        <div class="section-header">
+          <span class="section-tag">系統化記憶・圖像與故事學習法</span>
+          <h2>64 卦系列圖像記憶館</h2>
+          <p>
+            死背 64 卦太辛苦！用<strong>「同一股能量系列（一次學 8 卦）＋ 鮮明圖像小故事」</strong>，像看連環畫一樣把上卦與下卦的互動印在腦海裡，再用翻牌閃卡與速測瞬間鎖定記憶。
+          </p>
+        </div>
+
+        <!-- 掌握進度與分組方式 -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:14px;">
+            <div>
+              <h3 class="card-title" style="margin-bottom:4px;">🧠 我的 64 卦掌握進度：<span id="studioProgressText" style="color:var(--cinnabar);">0 / 64 卦</span></h3>
+              <p style="font-size:13.5px;color:var(--ink-secondary);">建議一次專攻一個系列（8 卦）：先看故事 → 玩翻牌閃卡 → 做系列速測！</p>
+            </div>
+            <div class="btn-row">
+              <button class="stage-tab active" id="axisUpperBtn" onclick="setStudioAxis('upper')">依「上卦」分 8 系列（例：上火配八下卦）</button>
+              <button class="stage-tab" id="axisLowerBtn" onclick="setStudioAxis('lower')">依「下卦」分 8 系列</button>
+            </div>
+          </div>
+
+          <div class="progress-bar-track" style="height:10px;margin-bottom:18px;">
+            <div class="progress-bar-fill" id="studioProgressBarFill"></div>
+          </div>
+
+          <div style="font-size:13px;font-weight:700;color:var(--ink-secondary);margin-bottom:10px;" id="seriesPickerLabel">
+            選擇你想先攻克的「上卦能量系列」（點選切換 8 卦）：
+          </div>
+          <div class="series-selector-grid" id="seriesSelectorGrid"></div>
+        </div>
+
+        <!-- 學習模式切換與內容區 -->
+        <div class="card">
+          <div id="seriesBanner" class="highlight-box" style="margin-top:0;margin-bottom:18px;"></div>
+
+          <div class="evolution-stage-tabs" id="studioModeTabs">
+            <button class="stage-tab active" data-mode="stories" onclick="setStudioMode('stories')">📖 1. 圖像故事圖卡（8 卦全覽）</button>
+            <button class="stage-tab" data-mode="flashcards" onclick="setStudioMode('flashcards')">🃏 2. 翻牌閃卡記憶</button>
+            <button class="stage-tab" data-mode="quiz" onclick="setStudioMode('quiz')">⚡ 3. 本系列速測挑戰</button>
+          </div>
+
+          <div id="studioModeContent"></div>
+        </div>
+
+        <div class="lesson-nav-footer">
+          <button class="btn btn-secondary" onclick="navigateTo('lesson3')">← 回到第三課：六十四卦結構</button>
+          <button class="btn btn-bamboo" onclick="navigateTo('lesson4')">前往第四課：金錢卦原理 →</button>
         </div>
       </section>
 
@@ -518,6 +581,7 @@
   </div>
 
   <script src="data/iching-data.js"></script>
+  <script src="data/hexagram-stories.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
